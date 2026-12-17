@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+/*
+  Design system de NexaMarket.
+  Todos los colores, radios, espacios y tamaños de texto se definen acá
+  y después se usan como clases normales de Tailwind (bg-surface, text-headline-md, etc.).
+*/
+@theme {
+  /* Colores base */
+  --color-primary: #18181b;
+  --color-on-primary: #ffffff;
+  --color-surface: #faf9f6;
+  --color-on-surface: #18181b;
+  --color-on-surface-variant: #57534e;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container: #f5f5f4;
+  --color-surface-container-high: #e7e5e4;
+  --color-outline: #d6d3d1;
+  --color-outline-variant: #e7e5e4;
+
+  /* Canal particular (B2C) */
+  --color-b2c-accent: #c2410c;
+  --color-on-b2c-accent: #ffffff;
+  --color-b2c-tint: #fff7ed;
+  --color-on-b2c-tint: #9a3412;
+
+  /* Canal empresa (B2B) */
+  --color-b2b-accent: #14532d;
+  --color-on-b2b-accent: #ffffff;
+  --color-b2b-tint: #f0fdf4;
+  --color-on-b2b-tint: #14532d;
+
+  /* Estados */
+  --color-error: #991b1b;
+  --color-error-container: #fef2f2;
+  --color-on-error-container: #991b1b;
+  --color-success: #14532d;
+
+  /* Radios */
+  --radius-sm: 6px; /* esquinas de imágenes */
+  --radius-base: 8px; /* botones e inputs */
+  --radius-md: 12px; /* tarjetas y paneles */
+  --radius-lg: 16px; /* modales */
+
+  /* Espaciados */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 48px;
+
+  /* Tamaños de texto: tamaño, alto de línea, espaciado y grosor */
+  --text-display-lg: 32px;
+  --text-display-lg--line-height: 38px;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+
+  --text-headline-lg: 22px;
+  --text-headline-lg--line-height: 28px;
+  --text-headline-lg--letter-spacing: -0.015em;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 24px;
+  --text-headline-md--letter-spacing: -0.01em;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-md: 15px;
+  --text-title-md--line-height: 21px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
+
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 19px;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--font-weight: 600;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.02em;
+  --text-label-sm--font-weight: 600;
+
+  --text-mono-sm: 11px;
+  --text-mono-sm--line-height: 14px;
+  --text-mono-sm--letter-spacing: 0.03em;
+  --text-mono-sm--font-weight: 500;
+}
+
+/*
+  Las fuentes vienen de next/font (ver layout.tsx).
+  "inline" hace que Tailwind use la variable en vez de copiar el valor.
+*/
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-source-code), ui-monospace, monospace;
+}
+
+/* Fondo y color de texto base de toda la tienda */
+body {
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+}
