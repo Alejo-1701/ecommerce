@@ -1,60 +1,95 @@
 # NexaMarket
 
-Tienda omnicanal de demostración con dos canales de venta:
+NexaMarket es una tienda web omnicanal de demostración. Permite comprar como **cliente particular (B2C)** o como **empresa (B2B)**, usando el mismo catálogo pero con reglas distintas de precio, descuentos y cupo de crédito.
 
-- **Particular (B2C):** precio de detal, sin descuentos por cantidad ni cupo de crédito.
-- **Empresa (B2B):** precio mayorista, descuentos por cantidad, pedido rápido y cupo de crédito.
+El proyecto está hecho con Next.js (App Router) y usa datos de [DummyJSON](https://dummyjson.com) para simular productos, carritos y órdenes.
 
-Los productos, precios y stock de ejemplo se construyen a partir de [DummyJSON](https://dummyjson.com).
+## Qué hace la tienda
 
-## Funcionalidades
-
-- Cambiar entre canal **Particular** y **Empresa** desde la barra superior.
-- Elegir **sede** (Norte, Centro o Sur) y forma de entrega (**recoger en sede** o **envío a domicilio**).
-- Catálogo con buscador, filtro por categoría, filtro de stock en la sede elegida y tres formas de ordenar.
-- Ficha de producto con descripción, stock en las tres sedes, tabla de descuentos por cantidad (B2B) y selector de cantidad.
-- **Pedido rápido (B2B):** cargar varias referencias en filas, ver el descuento y el subtotal de cada fila, y agregarlas todas al carrito.
-- **Carrito lateral:** sumar y restar unidades (sin pasar el stock de la sede), quitar productos y cargar un carrito de ejemplo de DummyJSON.
-- Aviso claro cuando el carrito tiene más unidades de las disponibles en la sede elegida.
-- Validación del **cupo de crédito** para empresas antes de confirmar.
-- Confirmación de la orden con resumen, descuento de stock y limpieza del carrito.
+- **Cambio de canal:** selector `Particular / Empresa` en la barra superior.
+- **Sedes y entrega:** 3 sedes (Norte, Centro, Sur) y opción de recoger en sede o envío a domicilio.
+- **Catálogo:** búsqueda por nombre, filtro por categoría, filtro de stock en la sede elegida y ordenamiento por precio o nombre.
+- **Ficha de producto:** descripción, precio según canal, stock por sede, descuentos por cantidad (B2B) y selector de cantidad.
+- **Pedido rápido (solo B2B):** carga varias referencias en filas y las agrega al carrito en una sola acción.
+- **Carrito lateral:** suma/resta unidades sin pasar el stock, cálculo de subtotal, descuento por volumen, envío y total.
+- **Cupo de crédito (B2B):** muestra cupo disponible y bloquea la compra si el total lo supera.
+- **Confirmación de orden:** valida datos, envía la orden a DummyJSON, descuenta stock/cupo y muestra el resumen.
 
 ## Stack
 
-- [Next.js](https://nextjs.org) (App Router) con TypeScript
-- Tailwind CSS
-- [lucide-react](https://lucide.dev) para los iconos
+- [Next.js 16](https://nextjs.org) (App Router) + TypeScript
+- Tailwind CSS v4
+- [lucide-react](https://lucide.dev) (iconos)
 - Estado global con React Context (`useState` + `useEffect`)
-- Route Handlers de Next.js como backend (`src/app/api/`)
+- Route Handlers de Next.js en `src/app/api/`
 
-## Cómo correr el proyecto
+## Cómo ejecutar el proyecto
+
+1. Instalar dependencias:
 
 ```bash
 npm install
+```
+
+2. Levantar el servidor de desarrollo:
+
+```bash
 npm run dev
 ```
 
-La tienda queda disponible en `http://localhost:3000`.
+3. Abrir en el navegador:
 
-Para probar la versión de producción:
+[http://localhost:3000](http://localhost:3000)
+
+Para producción:
 
 ```bash
 npm run build
 npm start
 ```
 
-## Estructura
+## Reglas de negocio
+
+| Regla | Valor |
+| --- | --- |
+| Precio B2C | Precio de detal (base) |
+| Precio B2B | 20% menos que el precio de detal |
+| Descuento por volumen (B2B) | 10+ unidades: 5% · 20+ unidades: 10% |
+| Cupo de crédito empresarial | $ 5.000.000 |
+| Envío Sede Norte | $ 8.000 |
+| Envío Sede Centro | $ 6.000 |
+| Envío Sede Sur | $ 5.000 |
+| Recoger en sede | $ 0 |
+
+Notas:
+- El descuento por volumen se aplica por línea de producto (según la cantidad de esa referencia).
+- El descuento por volumen solo aplica en canal B2B.
+
+## API interna (Route Handlers)
+
+- `GET /api/products`: arma el catálogo con precio B2C/B2B y stock por sede.
+- `GET /api/carts`: trae un carrito de ejemplo desde DummyJSON.
+- `POST /api/orders`: valida stock y cupo, registra la orden en DummyJSON (`/carts/add`) y devuelve la confirmación.
+
+## Datos y catálogo
+
+- Productos tomados de `https://dummyjson.com/products`.
+- El catálogo se filtra a categorías de **ropa, accesorios y tecnología**.
+- DummyJSON entrega precios en USD; la app los convierte a COP con una tasa fija de ejemplo (`1 USD = 4.000 COP`) y los redondea a la centena para mostrarlos fácil.
+- El stock de cada producto se reparte entre sedes con la proporción: 50% Norte, 30% Centro y 20% Sur.
+
+## Estructura del proyecto
 
 ```text
 src/
 ├── app/
 │   ├── api/
-│   │   ├── products/route.ts   # GET  /api/products
-│   │   ├── carts/route.ts      # GET  /api/carts
-│   │   └── orders/route.ts     # POST /api/orders
+│   │   ├── products/route.ts
+│   │   ├── carts/route.ts
+│   │   └── orders/route.ts
 │   ├── layout.tsx
 │   ├── page.tsx
-│   └── globals.css             # tokens del design system
+│   └── globals.css
 ├── components/
 │   ├── Navbar.tsx
 │   ├── ProductCard.tsx
@@ -63,45 +98,19 @@ src/
 │   ├── QuickOrderModal.tsx
 │   └── CartDrawer.tsx
 ├── context/
-│   └── StoreContext.tsx        # estado global de la tienda
+│   └── StoreContext.tsx
 ├── data/
-│   └── branches.ts             # las 3 sedes y sus costos de envío
+│   └── branches.ts
 ├── lib/
-│   ├── calculations.ts         # precios, descuentos y totales
-│   └── dummyjson.ts            # contacto con DummyJSON
+│   ├── calculations.ts
+│   └── dummyjson.ts
 └── types/
     └── index.ts
 ```
 
-## Reglas de negocio
+## Limitaciones (por ser una demo)
 
-| Regla | Valor |
-| --- | --- |
-| Precio mayorista (B2B) | 20% menos que el precio de detal |
-| Descuento por cantidad | 10+ unidades: 5% · 20+ unidades: 10% |
-| Cupo de crédito empresarial | $ 5.000.000 |
-| Envío a domicilio | Sede Norte $ 8.000 · Sede Centro $ 6.000 · Sede Sur $ 5.000 |
-| Recoger en sede | Sin costo |
-
-El descuento por volumen se calcula por producto (según la cantidad de esa línea) y solo aplica en B2B.
-
-## Rutas de API
-
-- `GET /api/products`: devuelve el catálogo con precio B2C, precio B2B, stock por sede y el cupo de crédito ya usado.
-- `GET /api/carts`: trae un carrito de ejemplo desde DummyJSON.
-- `POST /api/orders`: valida los datos, el stock y el cupo, envía la orden a DummyJSON (`/carts/add`) y devuelve la orden confirmada con estado `201`. Si algo falla devuelve `400` con un mensaje claro.
-
-## Datos de ejemplo
-
-- Los productos vienen de `https://dummyjson.com/products` y se filtran a las categorías de la tienda: **ropa, accesorios y tecnología** (alrededor de 100 referencias).
-- El precio de DummyJSON está en dólares: se convierte a pesos con una tasa de ejemplo de 4.000 y se redondea a la centena.
-- El stock de cada producto se reparte entre las sedes en proporción 50% Norte, 30% Centro y 20% Sur.
-- Al confirmar una orden, los ítems se envían a `https://dummyjson.com/carts/add` como simulación de un servicio externo.
-
-## Limitaciones
-
-Este proyecto es una demostración, sin base de datos:
-
-- El stock y el cupo de crédito se guardan **en memoria del servidor**. Al reiniciar el servidor vuelven a su estado inicial.
-- No hay autenticación: el canal y el cupo se manejan del lado del cliente y se validan de nuevo en el servidor.
-- No se persisten órdenes ni carritos entre sesiones.
+- El stock y el cupo de crédito se guardan en **memoria del servidor**: al reiniciar, vuelven al estado inicial.
+- No hay autenticación real de usuarios ni base de datos.
+- No se persisten órdenes/carritos entre sesiones.
+- La integración con DummyJSON es de simulación (no procesa pagos reales).
